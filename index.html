@@ -11,7 +11,7 @@
 /* Colors borrowed from a packet capture: a dark byte pane beside color-coded rows. */
 :root {
   --ink: #141a3c; --panel: #161d47; --on-panel: #f3f3ff; --quiet: #a9b0dc;
-  --paper: #fff; --lavender: #dcd8ff; --green: #d3f3b5; --blue: #c4e6ff; --yellow: #ffeaa0; --pick: #ff8f6b;
+  --paper: #fff; --lavender: #dcd8ff; --green: #d3f3b5; --blue: #c4e6ff; --yellow: #ffeaa0; --pick: #ff8f6b; --pink: #ffd0e3;
   --display: Archivo, system-ui, sans-serif;
   --mono: "Sometype Mono", ui-monospace, Consolas, monospace;
 }
@@ -39,7 +39,7 @@ h1 { margin: 0; font-size: clamp(3.4rem, 17vw, 6.2rem); font-weight: 850; line-h
 .dump .on { background: var(--pick); color: var(--ink); font-weight: 700; }
 .hint { display: none; margin-top: 1rem; color: var(--quiet); font-size: .95rem; }
 
-main { padding: 1.25rem; display: grid; gap: 1.25rem; align-content: start; }
+main { padding: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-content: start; }
 .card { padding: 1.75rem 1.5rem; border-radius: 18px; background: var(--c); }
 h2 { margin: 0; text-wrap: balance; font-size: clamp(1.7rem, 7vw, 2.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
 h2 a { text-decoration: none; }
@@ -52,20 +52,65 @@ h2 a:hover { text-decoration: underline; }
 .picks span { display: block; }
 dl { margin: 1.25rem 0 0; }
 dt { font-weight: 750; }
-dd { margin: 0 0 .9rem; }
+dd { margin: 0 0 .9rem; overflow-wrap: anywhere; }
 dd:last-child { margin-bottom: 0; }
+
+code { font: 700 .95em var(--mono); }
+label { font-weight: 700; }
+form { margin-top: 1.25rem; }
+.row { display: flex; gap: .6rem; margin-top: .4rem; }
+#flag { flex: 1; min-width: 0; padding: .65rem .8rem; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); font: 400 1rem var(--mono); }
+#flag::placeholder { color: #5a608a; }
+button { font: 700 1rem var(--display); cursor: pointer; }
+.row button { padding: .65rem 1.1rem; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper); }
+input:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.verdict { min-height: 1.6em; margin-top: .5rem; font-weight: 700; }
+.flags { margin: .5rem 0 0; padding: 0; list-style: none; }
+.flags li { border-top: 2px solid var(--ink); }
+.flags summary { padding: .7rem 0; font-weight: 700; cursor: pointer; }
+.flags .got summary::after { content: "Captured"; float: right; padding: 0 .6rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: .9rem; }
+.flags details p { padding-bottom: .9rem; }
+.prize { margin-top: .5rem; padding: 1.25rem; border-radius: 12px; background: var(--ink); color: var(--paper); font-size: 1.15rem; white-space: pre-line; overflow-wrap: anywhere; }
+
+.status { margin-top: 1rem; }
+.dot { display: inline-block; width: .65em; height: .65em; margin-right: .5em; border-radius: 50%; border: 2px solid var(--quiet); }
+.dot.up { background: #8fe05a; border-color: #8fe05a; }
+.dot.down { background: var(--pick); border-color: var(--pick); }
+
+.prompt { margin-top: 1.25rem; padding: .5rem .9rem; border: 2px solid var(--quiet); border-radius: 10px; background: none; color: var(--on-panel); font: 700 1.05rem var(--mono); align-self: start; }
+.prompt:focus-visible, .term :focus-visible { outline-color: var(--pick); }
+@media (hover: hover) { .prompt:not(:focus-visible) { position: absolute; opacity: 0; pointer-events: none; } }
+.term { width: min(56rem, calc(100vw - 2rem)); height: min(34rem, calc(100dvh - 2rem)); padding: 0; border: 2px solid var(--quiet); border-radius: 16px; background: #0c1130; color: var(--on-panel); font: 400 1rem/1.55 var(--mono); overflow: hidden; }
+.term .scroll { height: 100%; padding: 1.25rem; overflow-y: auto; }
+.term::backdrop { background: rgb(12 17 48 / .6); }
+.term .out { padding-right: 4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .out p { min-height: 1.55em; }
+.term .you, .term label { color: var(--green); font-weight: 700; }
+.term .bad { color: var(--pick); }
+.term form { display: flex; flex-wrap: wrap; gap: 0 .6rem; margin: 0; }
+.term input { flex: 1 1 12rem; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; caret-color: var(--pick); }
+.term .close { position: absolute; top: .9rem; right: .9rem; padding: .3rem .8rem; border: 2px solid var(--quiet); border-radius: 99px; background: #0c1130; color: inherit; font-size: .9rem; }
 
 @media (min-width: 62rem) {
   body { display: grid; grid-template-columns: minmax(30rem, 44%) 1fr; }
-  .pane { position: sticky; top: 0; height: 100vh; min-height: 46rem; padding: 3.5rem 3rem; display: flex; flex-direction: column; }
-  h1 { font-size: clamp(4.8rem, 8vw, 7.5rem); }
-  .dump { margin-top: auto; padding-top: 2rem; font-size: 1.05rem; }
+  .pane { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: min(3.5rem, 5vh) 3rem; display: flex; flex-direction: column; }
+  h1 { font-size: clamp(4rem, min(8vw, 13vh), 7.5rem); }
+  .dump { margin-top: auto; padding-top: 1.25rem; font-size: clamp(.85rem, 1.9vh, 1.05rem); }
   main { padding: 1.5rem; gap: 1.5rem; }
   .card { padding: 2.25rem; }
   .card { transition: box-shadow .15s; }
   .card:hover, .card:focus-within { box-shadow: inset 0 0 0 3px var(--ink); }
-  dl { display: grid; grid-template-columns: 11rem 1fr; gap: .75rem 1rem; }
+  dl { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .75rem 1rem; }
   dd { margin: 0; }
+}
+@media (min-width: 62rem) and (max-height: 56rem) {
+  .pane { padding-block: 1.75rem; }
+  h1 { font-size: clamp(3.4rem, 10.5vh, 6rem); }
+  .role { margin-top: .9rem; font-size: 1.1rem; }
+  .links { margin-top: 1rem; gap: .5rem; }
+  .links a { padding: .4rem .85rem; font-size: 1rem; }
+  .status, .hint { margin-top: .5rem; }
+  .dump { padding-top: .75rem; font-size: clamp(.8rem, 1.8vh, 1.05rem); }
 }
 @media (min-width: 62rem) and (hover: hover) { .hint { display: block; } }
 
@@ -75,24 +120,40 @@ dd:last-child { margin-bottom: 0; }
 </style>
 </head>
 <body>
+<!-- You read the source. Good habit. Flag 1: flag{view_source_first} -->
 <header class="pane">
   <h1>Jarrod<br>Rein</h1>
   <p class="role">Security architect working in application security, automation and cloud. This is where I keep my code.</p>
   <ul class="links">
-    <!-- When your domain is live, fix these three addresses, then delete this line and the closing one below.
-    <li><a href="https://example.com">Website</a></li>
-    <li><a href="https://blog.example.com">Blog</a></li>
-    <li><a href="https://hobby.example.com">Hobbies</a></li>
-    -->
     <li><a href="https://github.com/JarrodRein">GitHub</a></li>
     <li><a href="https://www.linkedin.com/in/jarrodrein/">LinkedIn</a></li>
   </ul>
+  <p class="status" role="status" hidden></p>
   <div class="dump" aria-hidden="true"></div>
   <p class="hint">Point at a card to read it in hex.</p>
+  <button class="prompt" type="button" aria-label="Open the terminal">&gt;_</button>
 </header>
 
 <main>
   <!-- To add a project, copy one <article>. data-bytes is the text shown in hex, up to 80 characters. -->
+  <section class="card" id="ctf" style="--c: var(--pick)">
+    <h2>Capture the flag</h2>
+    <p class="langs">4 flags, all on this page</p>
+    <p>I hid four flags here. Each one looks like <code>flag{some_words}</code>. Find them all to unlock a message.</p>
+    <form>
+      <label for="flag">Found one?</label>
+      <div class="row"><input id="flag" placeholder="flag{...}" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Submit</button></div>
+      <p class="verdict" role="status"></p>
+    </form>
+    <ol class="flags">
+      <li><details><summary>Look under the hood</summary><p>Every page hands you its source. Not everything in it gets drawn on screen.</p></details></li>
+      <li><details><summary>Hidden files</summary><p>This page has a terminal. Press the ~ key, or tap &gt;_ on a phone. Then remember that <code>ls</code> doesn't list everything unless you ask.</p></details></li>
+      <li><details><summary>Seven bits is plenty</summary><p>Point at this card and read the hex panel, or run <code>xxd ctf</code> in the terminal. ASCII never uses the top bit of a byte. Something here does.</p></details></li>
+      <li><details><summary>Who says you're admin?</summary><p>The terminal has a vault, and it trusts your token. Look at what the token says, and at how it says it should be checked.</p></details></li>
+    </ol>
+    <p class="prize" role="status" hidden></p>
+  </section>
+
   <article class="card" style="--c: var(--lavender)" data-bytes="LeetCode: 50+ solved in Python and C++. Start with the minimum powered city.">
     <h2><a href="https://github.com/JarrodRein/projects/tree/main/LeetCode">LeetCode solutions</a></h2>
     <p class="langs">Python, C++</p>
@@ -116,6 +177,13 @@ dd:last-child { margin-bottom: 0; }
     <p>A lightning talk on describing and documenting REST APIs.</p>
   </article>
 
+  <section class="card" style="--c: var(--pink)" data-bytes="No cookie needed. Your browser volunteers all of this to every site.">
+    <h2>What your browser tells me</h2>
+    <p class="langs">Read live, never saved or sent</p>
+    <p>Any site can read these without asking. Each one is ordinary, but the combination can be rare enough to recognize you on your next visit, with no cookie. That is called fingerprinting.</p>
+    <dl id="browser"></dl>
+  </section>
+
   <section class="card" style="--c: var(--yellow)" data-bytes="Tools: Burp Suite, Terraform, Ansible, Docker, Kubernetes, AWS, Azure, GCP.">
     <h2>What I work with</h2>
     <dl>
@@ -127,7 +195,27 @@ dd:last-child { margin-bottom: 0; }
   </section>
 </main>
 
+<dialog class="term" aria-label="Terminal">
+  <div class="scroll">
+  <div class="out" role="log"></div>
+  <form><label for="cmd">guest@jarrodrein:~$</label><input id="cmd" autocomplete="off" autocapitalize="none" spellcheck="false"></form>
+  </div>
+  <button class="close" type="button">Close</button>
+</dialog>
+
 <script>
+// ---------- Settings you may want to change ----------
+
+// Your home-hosted sites. Fill this in once your domain works, and the links and status lights appear.
+// Example: ['Website', 'https://example.com'], ['Blog', 'https://blog.example.com'],
+const SITES = [
+];
+
+// The flags. Don't edit this line by hand: open flag-maker.html on your own computer to change them.
+const CTF = {"hashes":["79288c5a9c0d6fbc35afd066a6f82c434fd410a40a58a1e656969e36016a076a","d7ba614676b457e3e6c432df3d5965368400fd07723d23b85ddbbba4e8e781c3","33f6bbc9b2e198bedda5e901d2f731a7bc66824cfd94e50ae1e8d45df5d95283","c0393284353659846c424084672a8a133175b32d14301f35cb837a629543cda2"],"notes":"ZmxhZ3tiYXNlNjRfaXNfbm90X2VuY3J5cHRpb259","bytes":"3820626974732c203720757365643a20e6ece1e7fbede9eee4dff4e8e5dfe8e9e7e8dfe2e9f4fd","vault":"4c464b4d514b464d754445444f75595e5843414f59754b4d4b434457","salt":"Jdz90/x4T6xBg7rPEFJuOA==","iv":"rAVxp2EQ5hiE0o93","message":"BVWbnnRNvc0NfZon5ze8B/Yfiep4dgCTEAInVQxIWpQuRMjlP1V/50rLnjEVSVdWJNGD+kXWccUqBBMCX+0pqQmCIP+jlamC5MRBT2QZbvUD1LrO"};
+
+// ---------- Byte pane ----------
+
 // The byte pane: real hex for whatever text it is showing.
 const dump = document.querySelector('.dump');
 const HELLO = 'Jarrod Rein. CISSP, CASP+, BSCP. If you can read this in hex, say hello.';
@@ -146,7 +234,7 @@ function draw(text, settled) {
       if (ch === undefined) { left += '   '; continue; }
       const done = i < settled;
       const byte = done ? ch.charCodeAt(0) : Math.floor(Math.random() * 256);
-      const safe = !done || ch === ' ' ? '.' : ch.replace('&', '&amp;').replace('<', '&lt;');
+      const safe = !done || !/[!-~]/.test(ch) ? '.' : ch.replace('&', '&amp;').replace('<', '&lt;');
       left += `<b class="${kind(ch)}" data-i="${i}">${hex(byte)}</b> `;
       right += `<b class="${kind(ch)}" data-i="${i}">${safe}</b>`;
     }
@@ -174,11 +262,261 @@ dump.addEventListener('mouseover', ({ target }) => {
 
 let current = HELLO;
 const swap = (text) => { if (text !== current) show(current = text); };
+const fromHex = (h, mask = 0) => h.match(/../g).map((x) => String.fromCharCode(parseInt(x, 16) ^ mask)).join('');
+document.querySelector('#ctf').dataset.bytes = fromHex(CTF.bytes);
 for (const card of document.querySelectorAll('[data-bytes]')) {
   card.addEventListener('mouseenter', () => swap(card.dataset.bytes));
   card.addEventListener('focusin', () => swap(card.dataset.bytes));
 }
 show(HELLO);
+
+// ---------- Status lights for the home-hosted sites ----------
+
+// Loading the site's icon is the test. An error page is not an image, so a sleeping server reads as down.
+const isUp = (url) => new Promise((done) => {
+  const img = new Image();
+  const finish = (up) => { clearTimeout(limit); done(up); };
+  const limit = setTimeout(() => finish(false), 8000);
+  img.onload = () => finish(true);
+  img.onerror = () => finish(false);
+  img.src = new URL('/favicon.ico?t=' + Date.now(), url);
+});
+
+async function lights() {
+  if (!SITES.length) return;
+  const status = document.querySelector('.status');
+  const dots = SITES.map(([name, url]) => {
+    const link = document.createElement('a'), dot = document.createElement('span'), li = document.createElement('li');
+    link.href = url;
+    dot.className = 'dot';
+    link.append(dot, name);
+    li.append(link);
+    document.querySelector('.links').append(li);
+    return dot;
+  });
+  status.hidden = false;
+  status.textContent = 'Checking my home server...';
+  const up = await Promise.all(SITES.map(([, url]) => isUp(url)));
+  up.forEach((ok, i) => dots[i].classList.add(ok ? 'up' : 'down'));
+  const down = SITES.filter((_, i) => !up[i]).map(([name]) => name);
+  status.textContent = !down.length ? 'My home server is up.'
+    : down.length === SITES.length ? 'My home server is down right now.'
+    : 'Down right now: ' + down.join(', ') + '.';
+}
+lights();
+
+// ---------- Capture the flag ----------
+
+// Only hashes of the flags are checked, and the four flags together are the key to the message.
+const bytes = (text) => new TextEncoder().encode(text);
+const unb64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+const sha256 = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes(text)))].map(hex).join('');
+const found = ['', '', '', ''];
+const verdict = document.querySelector('.verdict');
+
+async function unlock() {
+  const base = await crypto.subtle.importKey('raw', bytes(found.join('\n')), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(CTF.salt), iterations: 200000 },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(CTF.iv) }, key, unb64(CTF.message));
+  const prize = document.querySelector('.prize');
+  prize.hidden = false;
+  prize.textContent = new TextDecoder().decode(plain);
+}
+
+async function capture(flag) {
+  const i = CTF.hashes.indexOf(await sha256(flag));
+  if (i < 0) return 'Not a flag. Keep looking.';
+  if (found[i]) return 'You already have that one.';
+  found[i] = flag;
+  document.querySelectorAll('.flags li')[i].classList.add('got');
+  try { localStorage.setItem('flags', JSON.stringify(found)); } catch { /* private window: progress just isn't kept */ }
+  const left = found.filter((f) => !f).length;
+  if (!left) await unlock();
+  return left ? `Captured. ${left} to go.` : 'Captured. That is all four.';
+}
+
+document.querySelector('#ctf form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const box = document.querySelector('#flag');
+  if (!box.value.trim()) return;
+  try {
+    verdict.textContent = await capture(box.value.trim());
+    if (verdict.textContent.startsWith('Captured')) box.value = '';
+  } catch { verdict.textContent = 'This browser could not check the flag.'; }
+});
+
+(async () => {
+  try { for (const flag of JSON.parse(localStorage.getItem('flags')) || []) if (flag) await capture(flag); } catch { /* start fresh */ }
+})();
+
+// ---------- What your browser tells me ----------
+
+const list = document.querySelector('#browser');
+function row(name, value) {
+  if (!value) return;
+  const dt = document.createElement('dt'), dd = document.createElement('dd');
+  dt.textContent = name;
+  dd.textContent = value;
+  list.append(dt, dd);
+}
+function browserName() {
+  const ua = navigator.userAgent;
+  const pick = (table) => (table.find(([test]) => test.test(ua)) || [, 'something unusual'])[1];
+  const name = pick([[/Edg/, 'Edge'], [/OPR\//, 'Opera'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome or similar'], [/Safari/, 'Safari']]);
+  const system = pick([[/Android/, 'Android'], [/iPhone|iPad/, 'iOS'], [/Windows/, 'Windows'], [/Mac/, 'macOS'], [/CrOS/, 'ChromeOS'], [/Linux/, 'Linux']]);
+  return `${name}, on ${system}`;
+}
+function graphics() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  } catch { return ''; }
+}
+function browserCard() {
+  list.textContent = '';
+  row('Browser', browserName());
+  row('Screen', `${screen.width} by ${screen.height}, at ${+devicePixelRatio.toFixed(2)}x`);
+  row('This window', `${innerWidth} by ${innerHeight}`);
+  row('Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+  row('Languages', navigator.languages.join(', '));
+  row('Processor', navigator.hardwareConcurrency && `${navigator.hardwareConcurrency} threads`);
+  row('Graphics', gpu);
+  row('Touch', navigator.maxTouchPoints ? `Yes, ${navigator.maxTouchPoints} fingers at once` : 'No');
+  row('Theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'You prefer dark' : 'You prefer light');
+}
+const gpu = graphics();
+browserCard();
+addEventListener('resize', browserCard);
+
+// ---------- Secret terminal ----------
+
+const term = document.querySelector('.term'), out = term.querySelector('.out'), cmd = document.querySelector('#cmd');
+const REPO = 'https://github.com/JarrodRein/';
+const PROJECTS = {
+  leetcode: ['LeetCode solutions in Python and C++. More than 50.', REPO + 'projects/tree/main/LeetCode'],
+  hackerrank: ['HackerRank solutions in Python, SQL and C++. More than 100.', REPO + 'projects/tree/main/HackRank'],
+  'swagger-talk': ['A 2022 lightning talk on Swagger and OpenAPI.', 'swagger-talk.html'],
+  'this-page': ['One HTML file. No framework and no build step.', REPO + 'jarrodrein.github.io'],
+};
+const FILES = {
+  resume: `Jarrod Rein
+Security architect: application security, automation and cloud.
+
+Certifications: CISSP, CASP+, Security+, BSCP, GitLab CI/CD Associate
+Languages: Python, C#, C++, Go, PowerShell, SQL, JavaScript
+App security: SAST, DAST, SCA, API testing, threat modeling, Burp Suite
+Pipelines: GitLab CI/CD, GitHub Actions, Terraform, Ansible
+Cloud: Docker, Kubernetes, AWS, Azure, Google Cloud
+
+More at https://www.linkedin.com/in/jarrodrein/`,
+  '.notes': 'Note to self: this is totally encrypted.\n\n' + CTF.notes,
+};
+
+// A deliberately broken token check, for flag 4. Never write one like this.
+const b64url = (text) => btoa(text).replace(/=+$/, '').replaceAll('+', '-').replaceAll('/', '_');
+const unb64url = (text) => atob(text.replaceAll('-', '+').replaceAll('_', '/'));
+const ISSUED = [b64url('{"alg":"HS256","typ":"JWT"}'), b64url('{"sub":"visitor","role":"guest"}'), 'kX3vB0q9Zt1mW7cYh2RfJ5sLd8NpUaGe4oTiQxVyM6E'].join('.');
+let role = 'guest';
+
+function login(token) {
+  if (!token) return ['Usage: login <token>', true];
+  let head, body;
+  const parts = token.split('.');
+  try { [head, body] = parts.slice(0, 2).map((part) => JSON.parse(unb64url(part))); } catch { return ['That is not a token I can read.', true]; }
+  if (parts.length > 3 || !head || !body) return ['That is not a token I can read.', true];
+  const unsigned = String(head.alg).toLowerCase() === 'none';
+  if (!unsigned && token !== ISSUED) return [`Signature check failed (alg: ${head.alg}).`, true];
+  role = String(body.role);
+  return [`${unsigned ? 'No signature to check. Seems fine.\n' : ''}Logged in as ${role}.`];
+}
+
+function dumpText(text) {
+  const lines = [];
+  for (let i = 0; i < text.length; i += 8) {
+    const part = text.slice(i, i + 8);
+    lines.push(`${hex(i).padStart(4, '0')}  ${[...part].map((c) => hex(c.charCodeAt(0))).join(' ').padEnd(23)}  ${part.replace(/[^!-~]/g, '.')}`);
+  }
+  return lines.join('\n');
+}
+
+const COMMANDS = {
+  help: () => ['whoami            who you are\nls [-a] [folder]  list files\ncat <file>        read a file\nopen <project>    open a project in a new tab\nxxd <file>        show a file in hex\ntoken             show your login token\nlogin <token>     log in with a token\nclear, exit       tidy up, or leave'],
+  whoami: () => [role],
+  ls: (args) => {
+    const dir = args.find((a) => !a.startsWith('-')), all = args.some((a) => /^-\w*[aA]/.test(a));
+    if (dir && /^(\.\/)?projects\/?$/.test(dir)) return [Object.keys(PROJECTS).join('\n')];
+    if (dir && !/^[.~]?\/?$/.test(dir)) return [`ls: ${dir}: no such folder`, true];
+    return [(all ? '.notes\n' : '') + 'ctf\nprojects/\nresume\nvault'];
+  },
+  cat: ([name]) => {
+    if (!name) return ['Usage: cat <file>', true];
+    const file = name.replace(/^\.\//, '').replace(/^projects\//, '');
+    if (file === 'vault') return role === 'admin' ? ['Welcome back, admin.\n' + fromHex(CTF.vault, 0x2a)] : [`vault: permission denied. Your token says you are ${role}.`, true];
+    if (file === 'ctf') return ['ctf: binary file. Try xxd.', true];
+    if (Object.hasOwn(FILES, file)) return [FILES[file]];
+    if (Object.hasOwn(PROJECTS, file)) return [`${PROJECTS[file][0]}\nType "open ${file}" to see it.`];
+    return [`cat: ${name}: ${/^projects\/?$/.test(name) ? 'is a folder. Try ls projects.' : 'no such file'}`, true];
+  },
+  open: ([name = '']) => {
+    const project = name.replace(/^projects\//, '');
+    if (!Object.hasOwn(PROJECTS, project)) return ['Usage: open <project>. Try ls projects.', true];
+    window.open(PROJECTS[project][1], '_blank', 'noopener');
+    return [`Opening ${project}.`];
+  },
+  xxd: ([name]) => name === 'ctf' ? [dumpText(fromHex(CTF.bytes))] : Object.hasOwn(FILES, name || '') ? [dumpText(FILES[name])] : ['Usage: xxd <file>. Try xxd ctf.', true],
+  token: () => [ISSUED],
+  login: ([token]) => login(token),
+  sudo: () => [`${role} is not in the sudoers file. This incident will be reported.`, true],
+  clear: () => { out.textContent = ''; },
+  exit: () => { term.close(); },
+};
+
+function print(text, kind = '') {
+  const p = document.createElement('p');
+  p.className = kind;
+  p.textContent = text;
+  out.append(p);
+}
+
+const past = [];
+let at = 0;
+term.querySelector('form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const line = cmd.value.trim();
+  cmd.value = '';
+  print('$ ' + line, 'you');
+  if (line) {
+    past.push(line);
+    const [name, ...args] = line.split(/\s+/);
+    const result = Object.hasOwn(COMMANDS, name) ? COMMANDS[name](args) : [`${name}: command not found. Try help.`, true];
+    if (result) print(result[0], result[1] ? 'bad' : '');
+  }
+  at = past.length;
+  const box = term.querySelector('.scroll');
+  box.scrollTop = box.scrollHeight;
+});
+cmd.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  event.preventDefault();
+  at = Math.max(0, Math.min(past.length, at + (event.key === 'ArrowUp' ? -1 : 1)));
+  cmd.value = past[at] || '';
+});
+
+function openTerm() {
+  if (!out.childElementCount) print('You found the terminal. Type help to look around.');
+  term.showModal();
+  cmd.focus();
+}
+document.querySelector('.prompt').addEventListener('click', openTerm);
+term.querySelector('.close').addEventListener('click', () => term.close());
+addEventListener('keydown', (event) => {
+  if (term.open || event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input')) return;
+  if (event.key !== '~' && event.code !== 'Backquote') return;
+  event.preventDefault();
+  openTerm();
+});
 </script>
 </body>
 </html>

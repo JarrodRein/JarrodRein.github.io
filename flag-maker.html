@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flag maker</title>
+<style>
+body { max-width: 40rem; margin: 2rem auto; padding: 0 1.25rem; font: 1.05rem/1.5 system-ui, sans-serif; color: #141a3c; }
+label { display: block; margin-top: 1.1rem; font-weight: 700; }
+small { display: block; font-weight: 400; }
+input, textarea { box-sizing: border-box; width: 100%; margin-top: .3rem; padding: .6rem; font: 1rem ui-monospace, Consolas, monospace; }
+button { margin-top: 1.5rem; padding: .7rem 1.3rem; border: 0; border-radius: 10px; background: #141a3c; color: #fff; font: 700 1rem system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Flag maker</h1>
+<p>Open this on your own computer. It puts your flags into a copy of your page and downloads it. Nothing is sent anywhere. Don't upload this file or write your flags down in the repo.</p>
+<form>
+  <label>Your current index.html<input type="file" id="page" accept=".html" required></label>
+  <label>Flag 1 <small>Goes in a comment in the page source.</small><input required></label>
+  <label>Flag 2 <small>Goes in a hidden file in the terminal, in Base64.</small><input required></label>
+  <label>Flag 3 <small>Goes in the hex panel, with the top bit of every byte set.</small><input required></label>
+  <label>Flag 4 <small>Goes in the terminal's vault, behind the forged token.</small><input required></label>
+  <label>Message for people who find all four<textarea rows="4" required></textarea></label>
+  <button>Make my page</button>
+  <p id="say" role="status"></p>
+</form>
+<script>
+const SHAPE = /^flag\{[A-Za-z0-9_!?.-]{3,34}\}$/;
+const bytes = (t) => new TextEncoder().encode(t);
+const hex = (list) => [...list].map((n) => n.toString(16).padStart(2, '0')).join('');
+const b64 = (list) => btoa(String.fromCharCode(...list));
+
+async function build(page, flags, message) {
+  if (!flags.every((f) => SHAPE.test(f))) throw Error('Each flag must look like flag{some_words}, with 3 to 34 letters, numbers, or _ ! ? . - inside, and no spaces.');
+  if (new Set(flags).size < 4) throw Error('The four flags must all be different.');
+  if (flags[0].includes('--')) throw Error('Flag 1 sits in an HTML comment, so it can\'t contain two dashes in a row.');
+  const comment = /(<!-- You read the source\..*?)flag\{[^}]*\}/, line = /^const CTF = \{.*\};$/m;
+  if (!comment.test(page) || !line.test(page)) throw Error('That file doesn\'t look like your index.html.');
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey('raw', bytes(flags.join('\n')), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 200000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const config = {
+    hashes: await Promise.all(flags.map(async (f) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes(f)))))),
+    notes: b64(bytes(flags[1])),
+    bytes: hex(bytes('8 bits, 7 used: ')) + hex(bytes(flags[2]).map((n) => n | 0x80)),
+    vault: hex(bytes(flags[3]).map((n) => n ^ 0x2a)),
+    salt: b64(salt), iv: b64(iv),
+    message: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes(message)))),
+  };
+  return page.replace(comment, (_, start) => start + flags[0]).replace(line, () => `const CTF = ${JSON.stringify(config)};`);
+}
+
+document.querySelector('form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const say = document.querySelector('#say');
+  try {
+    const flags = [...document.querySelectorAll('label > input:not([type=file])')].map((i) => i.value.trim());
+    const page = await build(await document.querySelector('#page').files[0].text(), flags, document.querySelector('textarea').value.trim());
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
+    link.download = 'index.html';
+    link.click();
+    say.textContent = 'Done. Upload the downloaded index.html in place of the old one. If your browser named it "index (1).html", rename it first.';
+  } catch (error) { say.textContent = error.message; }
+});
+</script>
+</body>
+</html>
